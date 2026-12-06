@@ -7,6 +7,14 @@ import java.util.regex.Pattern;
 public final class DiagnosticOperationSummary {
   private DiagnosticOperationSummary() {}
 
+  /** Stage labels are metadata, not free-form text; keep them on one safe, bounded token. */
+  public static String safeStage(String stage) {
+    String value = SensitiveData.redact(stage == null ? "" : stage.trim());
+    value = value.replaceAll("[^A-Za-z0-9_.:-]", "_");
+    if (value.isEmpty()) return "UNKNOWN_STAGE";
+    return value.length() <= 64 ? value : value.substring(0, 64);
+  }
+
   public static String safe(String text) {
     String original = text == null ? "" : text;
     String value = decodeMarkers(original);
