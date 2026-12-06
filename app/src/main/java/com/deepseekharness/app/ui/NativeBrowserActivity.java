@@ -282,7 +282,7 @@ public final class NativeBrowserActivity extends AppCompatActivity {
     });
     web.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
       new AlertDialog.Builder(NativeBrowserActivity.this).setTitle("下载文件？")
-          .setMessage((contentDisposition == null ? url : contentDisposition) + "\n大小：" + (contentLength < 0 ? "未知" : android.text.format.Formatter.formatShortFileSize(NativeBrowserActivity.this, contentLength)))
+          .setMessage((url.startsWith("http://") ? "警告：HTTP 下载未加密传输。\\n" : "") + (contentDisposition == null ? url : contentDisposition) + "\n大小：" + (contentLength < 0 ? "未知" : android.text.format.Formatter.formatShortFileSize(NativeBrowserActivity.this, contentLength)))
           .setPositiveButton("下载", (dialog, which) -> enqueueDownload(url, userAgent, contentDisposition, mimeType))
           .setNegativeButton("取消", null).show();
     });
@@ -601,8 +601,6 @@ public final class NativeBrowserActivity extends AppCompatActivity {
       DownloadManager.Request request = new DownloadManager.Request(downloadUri);
       if (mimeType != null && !mimeType.isEmpty()) request.setMimeType(mimeType);
       if (userAgent != null) request.addRequestHeader("User-Agent", userAgent);
-      String cookie = CookieManager.getInstance().getCookie(url);
-      if (cookie != null) request.addRequestHeader("Cookie", cookie);
       request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
       request.setDestinationInExternalPublicDir(android.os.Environment.DIRECTORY_DOWNLOADS,
           android.webkit.URLUtil.guessFileName(url, disposition, mimeType));
