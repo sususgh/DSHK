@@ -282,7 +282,7 @@ public final class NativeBrowserActivity extends AppCompatActivity {
     });
     web.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
       new AlertDialog.Builder(NativeBrowserActivity.this).setTitle("下载文件？")
-          .setMessage((url.startsWith("http://") ? "警告：HTTP 下载未加密传输。\\n" : "") + (contentDisposition == null ? url : contentDisposition) + "\n大小：" + (contentLength < 0 ? "未知" : android.text.format.Formatter.formatShortFileSize(NativeBrowserActivity.this, contentLength)))
+          .setMessage((url.startsWith("http://") ? "警告：HTTP 下载未加密传输。\n" : "") + (contentDisposition == null ? url : contentDisposition) + "\n大小：" + (contentLength < 0 ? "未知" : android.text.format.Formatter.formatShortFileSize(NativeBrowserActivity.this, contentLength)))
           .setPositiveButton("下载", (dialog, which) -> enqueueDownload(url, userAgent, contentDisposition, mimeType))
           .setNegativeButton("取消", null).show();
     });
