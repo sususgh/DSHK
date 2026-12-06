@@ -8,6 +8,13 @@ public class DiagnosticOperationSummaryTest {
       "Error: failed to parse overlay /root/.dsh/profiles/web/cordis.patch.yml: YAMLException: end of the stream or a document separator is expected (92:1)\n 89 | private business prompt\n 92 | private user instructions";
 
   @Test
+  public void stageLabelsCannotInjectRowsOrGrowWithoutBound() {
+    assertEquals("CRASH_FORGED_STARTUP", DiagnosticOperationSummary.safeStage("CRASH]\n[FORGED_STARTUP"));
+    assertEquals("UNKNOWN_STAGE", DiagnosticOperationSummary.safeStage("\n\t"));
+    assertEquals(64, DiagnosticOperationSummary.safeStage("S".repeat(200)).length());
+  }
+
+  @Test
   public void yamlKeepsOnlySafeClassificationAndReportedPosition() {
     String result = DiagnosticOperationSummary.safe(YAML);
     assertEquals(
