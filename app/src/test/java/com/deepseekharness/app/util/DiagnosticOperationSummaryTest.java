@@ -9,8 +9,8 @@ public class DiagnosticOperationSummaryTest {
 
   @Test
   public void stageLabelsCannotInjectRowsOrGrowWithoutBound() {
-    assertEquals("CRASH__FORGED_STARTUP", DiagnosticOperationSummary.safeStage("CRASH]\\n[FORGED_STARTUP"));
-    assertEquals("UNKNOWN_STAGE", DiagnosticOperationSummary.safeStage("\\n\\t"));
+    assertEquals("CRASH_FORGED_STARTUP", DiagnosticOperationSummary.safeStage("CRASH]\n[FORGED_STARTUP"));
+    assertEquals("UNKNOWN_STAGE", DiagnosticOperationSummary.safeStage("\n\t"));
     assertEquals(64, DiagnosticOperationSummary.safeStage("S".repeat(200)).length());
   }
 
