@@ -654,6 +654,9 @@ public class MainActivity extends AppCompatActivity {
               @Override
               public void onAction(com.deepseekharness.app.util.QuickActions.Action action) {
                 switch (action) {
+                  case BROWSER:
+                    NativeBrowserActivity.open(MainActivity.this);
+                    break;
                   case DOWNLOADS:
                     FileTransfersActivity.open(MainActivity.this);
                     break;

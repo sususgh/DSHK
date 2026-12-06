@@ -77,6 +77,7 @@
                 android:value="User-started visible AI phone-control assistant with local pause and stop actions." />
         </service>
 
+        <activity android:name=".ui.NativeBrowserActivity" android:process=":native_browser" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.BrowserOriginRestoreActivity" android:exported="false" />
         <activity android:name=".ui.CommunityActivity" android:exported="false" />
 

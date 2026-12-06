@@ -52,11 +52,12 @@ public final class QuickActionsBubbleTest {
   }
 
   @Test
-  public void launchPageShowsFourRowsAndDispatchesActions() {
+  public void launchPageShowsFiveRowsAndDispatchesActions() {
     View root = inflate();
     List<QuickActions.Action> actions = new ArrayList<>();
     QuickActionsBubble.bind(root, true, actions::add, () -> {});
 
+    assertEquals("上网浏览", label(root, R.id.quick_action_browser_label));
     assertEquals("下载记录", label(root, R.id.quick_action_downloads_label));
     assertEquals("关于 DSHA", label(root, R.id.quick_action_about_label));
     assertEquals("运行环境 · 检查与维护", label(root, R.id.quick_action_environment_label));
@@ -64,15 +65,17 @@ public final class QuickActionsBubbleTest {
     assertEquals("查看本机与局域网地址", label(root, R.id.quick_action_address_sub));
     assertEquals(View.VISIBLE, root.findViewById(R.id.quick_action_environment).getVisibility());
     assertEquals(View.VISIBLE, root.findViewById(R.id.quick_action_address).getVisibility());
+    assertEquals(View.VISIBLE, root.findViewById(R.id.quick_action_divider_browser).getVisibility());
     assertEquals(
         View.VISIBLE, root.findViewById(R.id.quick_action_divider_downloads).getVisibility());
     assertEquals(View.VISIBLE, root.findViewById(R.id.quick_action_divider_about).getVisibility());
     assertEquals(
         View.VISIBLE, root.findViewById(R.id.quick_action_divider_environment).getVisibility());
 
+    root.findViewById(R.id.quick_action_browser).performClick();
     root.findViewById(R.id.quick_action_downloads).performClick();
     root.findViewById(R.id.quick_action_address).performClick();
-    assertEquals(List.of(QuickActions.Action.DOWNLOADS, QuickActions.Action.ADDRESS), actions);
+    assertEquals(List.of(QuickActions.Action.BROWSER, QuickActions.Action.DOWNLOADS, QuickActions.Action.ADDRESS), actions);
   }
 
   @Test
@@ -81,9 +84,11 @@ public final class QuickActionsBubbleTest {
     List<QuickActions.Action> actions = new ArrayList<>();
     QuickActionsBubble.bind(root, false, actions::add, () -> {});
 
+    assertEquals(View.VISIBLE, root.findViewById(R.id.quick_action_browser).getVisibility());
+    assertEquals(View.VISIBLE, root.findViewById(R.id.quick_action_browser).getVisibility());
     assertEquals(View.GONE, root.findViewById(R.id.quick_action_environment).getVisibility());
     assertEquals(View.GONE, root.findViewById(R.id.quick_action_address).getVisibility());
-    // 两项之间保留一根分隔线，末项之后不再有。
+    // 浏览器、下载记录、关于之间保留分隔线；启动页专属项的分隔线隐藏。
     assertEquals(
         View.VISIBLE, root.findViewById(R.id.quick_action_divider_downloads).getVisibility());
     assertEquals(View.GONE, root.findViewById(R.id.quick_action_divider_about).getVisibility());

@@ -70,6 +70,16 @@ final class QuickActionsBubble {
       View root, boolean launchPage, Consumer<QuickActions.Action> onAction, Runnable dismiss) {
     bindRow(
         root,
+        R.id.quick_action_browser,
+        R.id.quick_action_browser_label,
+        0,
+        UiText.choose("上网浏览", "Web browser"),
+        null,
+        QuickActions.Action.BROWSER,
+        onAction,
+        dismiss);
+    bindRow(
+        root,
         R.id.quick_action_downloads,
         R.id.quick_action_downloads_label,
         0,
@@ -112,7 +122,8 @@ final class QuickActionsBubble {
     int launchOnly = launchPage ? View.VISIBLE : View.GONE;
     root.findViewById(R.id.quick_action_environment).setVisibility(launchOnly);
     root.findViewById(R.id.quick_action_address).setVisibility(launchOnly);
-    // 每两项之间都画一条分隔线；非启动页只有两项，只保留第一根。
+    // 每个常驻项之间保留分隔线；启动页专属项仅在启动页显示。
+    root.findViewById(R.id.quick_action_divider_browser).setVisibility(View.VISIBLE);
     root.findViewById(R.id.quick_action_divider_downloads).setVisibility(View.VISIBLE);
     root.findViewById(R.id.quick_action_divider_about).setVisibility(launchOnly);
     root.findViewById(R.id.quick_action_divider_environment).setVisibility(launchOnly);

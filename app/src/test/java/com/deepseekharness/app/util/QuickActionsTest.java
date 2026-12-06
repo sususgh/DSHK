@@ -5,13 +5,14 @@ import static org.junit.Assert.assertEquals;
 import java.util.List;
 import org.junit.Test;
 
-/** 顶栏「+」气泡的可见项：启动页四项，其它根页只保留全局的下载记录与关于。 */
+/** 顶栏「+」气泡的可见项：启动页五项，其它根页保留浏览器、下载记录与关于。 */
 public final class QuickActionsTest {
 
   @Test
-  public void launchPageOffersFourActionsInOrder() {
+  public void launchPageOffersFiveActionsInOrder() {
     assertEquals(
         List.of(
+            QuickActions.Action.BROWSER,
             QuickActions.Action.DOWNLOADS,
             QuickActions.Action.ABOUT,
             QuickActions.Action.ENVIRONMENT,
@@ -22,7 +23,7 @@ public final class QuickActionsTest {
   @Test
   public void otherRootPagesKeepOnlyGlobalActions() {
     assertEquals(
-        List.of(QuickActions.Action.DOWNLOADS, QuickActions.Action.ABOUT),
+        List.of(QuickActions.Action.BROWSER, QuickActions.Action.DOWNLOADS, QuickActions.Action.ABOUT),
         QuickActions.items(false));
   }
 }
