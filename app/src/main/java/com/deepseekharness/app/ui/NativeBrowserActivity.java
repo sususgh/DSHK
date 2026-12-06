@@ -1,7 +1,8 @@
 package com.deepseekharness.app.ui;
 
 import android.annotation.SuppressLint;
-import android.app.AlertDialog;\nimport android.app.DownloadManager;
+import android.app.AlertDialog;
+import android.app.DownloadManager;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -21,7 +22,9 @@ import android.webkit.CookieManager;
 import android.webkit.SafeBrowsingResponse;
 import android.webkit.SslErrorHandler;
 import android.net.http.SslError;
-import android.webkit.WebChromeClient;\nimport android.webkit.ValueCallback;\nimport android.webkit.WebChromeClient.FileChooserParams;
+import android.webkit.WebChromeClient;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient.FileChooserParams;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -36,7 +39,9 @@ import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.view.WindowCompat;\nimport androidx.activity.result.ActivityResultLauncher;\nimport androidx.activity.result.contract.ActivityResultContracts;
+import androidx.core.view.WindowCompat;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 
 import com.deepseekharness.app.R;
 
@@ -62,7 +67,17 @@ public final class NativeBrowserActivity extends AppCompatActivity {
   private TextView title;
   private TextView status;
   private int activeTab;
-  private boolean noHistory;\n  private ValueCallback<Uri[]> pendingFileCallback;\n  private final ActivityResultLauncher<Intent> filePicker = registerForActivityResult(\n      new ActivityResultContracts.StartActivityForResult(), result -> {\n        ValueCallback<Uri[]> callback = pendingFileCallback;\n        pendingFileCallback = null;\n        if (callback == null) return;\n        Uri[] values = result.getResultCode() == RESULT_OK && result.getData() != null\n            ? FileChooserParams.parseResult(result.getResultCode(), result.getData()) : null;\n        callback.onReceiveValue(values);\n      });
+  private boolean noHistory;
+  private ValueCallback<Uri[]> pendingFileCallback;
+  private final ActivityResultLauncher<Intent> filePicker = registerForActivityResult(
+      new ActivityResultContracts.StartActivityForResult(), result -> {
+        ValueCallback<Uri[]> callback = pendingFileCallback;
+        pendingFileCallback = null;
+        if (callback == null) return;
+        Uri[] values = result.getResultCode() == RESULT_OK && result.getData() != null
+            ? FileChooserParams.parseResult(result.getResultCode(), result.getData()) : null;
+        callback.onReceiveValue(values);
+      });
 
   private static final class Tab {
     WebView web;
@@ -255,7 +270,23 @@ public final class NativeBrowserActivity extends AppCompatActivity {
         }
       }
     });
-    web.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {\n      new AlertDialog.Builder(NativeBrowserActivity.this).setTitle("下载文件？")\n          .setMessage((contentDisposition == null ? url : contentDisposition) + "\\n大小：" + (contentLength < 0 ? "未知" : android.text.format.Formatter.formatShortFileSize(NativeBrowserActivity.this, contentLength)))\n          .setPositiveButton("下载", (dialog, which) -> enqueueDownload(url, userAgent, contentDisposition, mimeType))\n          .setNegativeButton("取消", null).show();\n    });\n    web.setWebChromeClient(new WebChromeClient() {\n      @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {\n        if (pendingFileCallback != null) pendingFileCallback.onReceiveValue(null);\n        pendingFileCallback = callback;\n        Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)\n            .setType(params.getAcceptTypes() != null && params.getAcceptTypes().length == 1\n                && !params.getAcceptTypes()[0].isEmpty() ? params.getAcceptTypes()[0] : "*/*");\n        if (params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) pick.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);\n        try { filePicker.launch(pick); } catch (Exception error) { pendingFileCallback = null; callback.onReceiveValue(null); return false; }\n        return true;\n      }
+    web.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
+      new AlertDialog.Builder(NativeBrowserActivity.this).setTitle("下载文件？")
+          .setMessage((contentDisposition == null ? url : contentDisposition) + "\n大小：" + (contentLength < 0 ? "未知" : android.text.format.Formatter.formatShortFileSize(NativeBrowserActivity.this, contentLength)))
+          .setPositiveButton("下载", (dialog, which) -> enqueueDownload(url, userAgent, contentDisposition, mimeType))
+          .setNegativeButton("取消", null).show();
+    });
+    web.setWebChromeClient(new WebChromeClient() {
+      @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+        if (pendingFileCallback != null) pendingFileCallback.onReceiveValue(null);
+        pendingFileCallback = callback;
+        Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+            .setType(params.getAcceptTypes() != null && params.getAcceptTypes().length == 1
+                && !params.getAcceptTypes()[0].isEmpty() ? params.getAcceptTypes()[0] : "*/*");
+        if (params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) pick.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+        try { filePicker.launch(pick); } catch (Exception error) { pendingFileCallback = null; callback.onReceiveValue(null); return false; }
+        return true;
+      }
       @Override public void onProgressChanged(WebView view, int value) {
         if (view == current().web) {
           progress.setProgress(value);
@@ -292,7 +323,9 @@ public final class NativeBrowserActivity extends AppCompatActivity {
     if (!value.contains(" ") && value.matches("(?i)^[a-z0-9.-]+(:[0-9]{1,5})?(/.*)?$") && value.contains("."))
       return "https://" + value;
     try {
-      String engine = getSharedPreferences(PREFS, MODE_PRIVATE).getString("engine", "google");\n      String base = "bing".equals(engine) ? "https://www.bing.com/search?q=" : "https://www.google.com/search?q=";\n      return base + URLEncoder.encode(value, StandardCharsets.UTF_8.name());
+      String engine = getSharedPreferences(PREFS, MODE_PRIVATE).getString("engine", "google");
+      String base = "bing".equals(engine) ? "https://www.bing.com/search?q=" : "https://www.google.com/search?q=";
+      return base + URLEncoder.encode(value, StandardCharsets.UTF_8.name());
     } catch (Exception e) {
       return "https://www.google.com/";
     }
