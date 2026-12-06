@@ -475,9 +475,35 @@ public final class NativeBrowserActivity extends AppCompatActivity {
     new AlertDialog.Builder(this).setTitle("浏览历史").setItems(labels,(d,w)->{String[] p=entries.get(w).split("\t",3);if(p.length==3)navigate(p[2]);}).setNeutralButton("清除历史",(d,w)->getSharedPreferences(PREFS,MODE_PRIVATE).edit().remove(KEY_HISTORY).apply()).setNegativeButton("关闭",null).show();
   }
   private void chooseSearchEngine() {
-    String[] choices={"Google","Bing"};
-    new AlertDialog.Builder(this).setTitle("默认搜索引擎").setItems(choices,(d,w)->getSharedPreferences(PREFS,MODE_PRIVATE).edit().putString("engine",w==0?"google":"bing").apply()).show();
+    String[] choices = {"Google", "Bing", "自定义 HTTPS 搜索模板"};
+    new AlertDialog.Builder(this).setTitle("默认搜索引擎").setItems(choices, (dialog, which) -> {
+      if (which == 0 || which == 1) {
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+            .putString("engine", which == 0 ? "google" : "bing").apply();
+        Toast.makeText(this, "搜索引擎已更新", Toast.LENGTH_SHORT).show();
+      } else {
+        EditText template = new EditText(this);
+        template.setSingleLine(true);
+        template.setHint("https://example.com/search?q=%s");
+        template.setText(getSharedPreferences(PREFS, MODE_PRIVATE).getString("custom_search", ""));
+        new AlertDialog.Builder(this).setTitle("自定义搜索模板")
+            .setMessage("必须使用 HTTPS，并包含 %s 作为搜索词占位符。")
+            .setView(template)
+            .setPositiveButton("保存", (d, w) -> {
+              String value = template.getText().toString().trim();
+              Uri uri = Uri.parse(value.replace("%s", "test"));
+              if (!value.contains("%s") || !"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null) {
+                Toast.makeText(this, "模板无效：必须是 HTTPS URL 且包含 %s", Toast.LENGTH_LONG).show();
+                return;
+              }
+              getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                  .putString("engine", "custom").putString("custom_search", value).apply();
+              Toast.makeText(this, "自定义搜索引擎已保存", Toast.LENGTH_SHORT).show();
+            }).setNegativeButton("取消", null).show();
+      }
+    }).show();
   }
+
   private void toggleNoHistory() {
     new AlertDialog.Builder(this).setTitle("切换历史记录设置？")
         .setMessage("开启后不把新访问记录写入本地历史。Cookie、缓存和网站登录状态仍按普通浏览器规则工作；这不是匿名网络或独立无痕配置文件。")
