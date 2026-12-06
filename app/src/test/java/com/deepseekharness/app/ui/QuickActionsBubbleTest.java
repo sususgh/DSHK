@@ -52,7 +52,7 @@ public final class QuickActionsBubbleTest {
   }
 
   @Test
-  public void launchPageShowsFourRowsAndDispatchesActions() {
+  public void launchPageShowsFiveRowsAndDispatchesActions() {
     View root = inflate();
     List<QuickActions.Action> actions = new ArrayList<>();
     QuickActionsBubble.bind(root, true, actions::add, () -> {});
@@ -65,7 +65,6 @@ public final class QuickActionsBubbleTest {
     assertEquals("查看本机与局域网地址", label(root, R.id.quick_action_address_sub));
     assertEquals(View.VISIBLE, root.findViewById(R.id.quick_action_environment).getVisibility());
     assertEquals(View.VISIBLE, root.findViewById(R.id.quick_action_address).getVisibility());
-    assertEquals(View.VISIBLE, root.findViewById(R.id.quick_action_divider_browser).getVisibility());
     assertEquals(View.VISIBLE, root.findViewById(R.id.quick_action_divider_browser).getVisibility());
     assertEquals(
         View.VISIBLE, root.findViewById(R.id.quick_action_divider_downloads).getVisibility());
@@ -86,9 +85,10 @@ public final class QuickActionsBubbleTest {
     QuickActionsBubble.bind(root, false, actions::add, () -> {});
 
     assertEquals(View.VISIBLE, root.findViewById(R.id.quick_action_browser).getVisibility());
+    assertEquals(View.VISIBLE, root.findViewById(R.id.quick_action_browser).getVisibility());
     assertEquals(View.GONE, root.findViewById(R.id.quick_action_environment).getVisibility());
     assertEquals(View.GONE, root.findViewById(R.id.quick_action_address).getVisibility());
-    // 两项之间保留一根分隔线，末项之后不再有。
+    // 浏览器、下载记录、关于之间保留分隔线；启动页专属项的分隔线隐藏。
     assertEquals(
         View.VISIBLE, root.findViewById(R.id.quick_action_divider_downloads).getVisibility());
     assertEquals(View.GONE, root.findViewById(R.id.quick_action_divider_about).getVisibility());
