@@ -377,8 +377,10 @@ public final class NativeBrowserActivity extends AppCompatActivity {
   private void showTab(int index) {
     if (tabs.isEmpty()) return;
     activeTab = Math.max(0, Math.min(index, tabs.size() - 1));
+    for (Tab tab : tabs) if (tab.web != current().web) tab.web.onPause();
     webHost.removeAllViews();
     WebView web = current().web;
+    web.onResume();
     if (web.getParent() != null) ((ViewGroup) web.getParent()).removeView(web);
     webHost.addView(web, new FrameLayout.LayoutParams(-1, -1));
     address.setText(web.getUrl() == null ? "" : web.getUrl());
@@ -614,7 +616,18 @@ public final class NativeBrowserActivity extends AppCompatActivity {
     ArrayList<String> urls=new ArrayList<>(); for(Tab t:tabs) urls.add(t.web.getUrl()==null?t.lastUrl:t.web.getUrl());
     out.putStringArrayList("tab_urls",urls); out.putInt("active_tab",activeTab); out.putBoolean("no_history",noHistory);
   }
+  @Override protected void onPause() {
+    for (Tab tab : tabs) tab.web.onPause();
+    super.onPause();
+  }
+
+  @Override protected void onResume() {
+    super.onResume();
+    if (!tabs.isEmpty()) current().web.onResume();
+  }
+
   @Override protected void onDestroy() {
+    if (pendingFileCallback != null) { pendingFileCallback.onReceiveValue(null); pendingFileCallback = null; }
     for(Tab t:tabs){try{t.web.stopLoading();t.web.loadUrl("about:blank");t.web.destroy();}catch(Exception ignored){}}
     tabs.clear(); super.onDestroy();
   }
