@@ -468,14 +468,15 @@ public final class NativeBrowserActivity extends AppCompatActivity {
     String[] choices={"Google","Bing"};
     new AlertDialog.Builder(this).setTitle("默认搜索引擎").setItems(choices,(d,w)->getSharedPreferences(PREFS,MODE_PRIVATE).edit().putString("engine",w==0?"google":"bing").apply()).show();
   }
-  private void toggleIncognito() {
-    new AlertDialog.Builder(this).setTitle("切换无痕模式？").setMessage("无痕模式不保存浏览历史；网站仍可能通过网络、账号或自身机制识别访问。").setPositiveButton("切换",(d,w)->{
-      incognito=!incognito;
-      CookieManager.getInstance().setAcceptCookie(!incognito);
-      addTab("https://www.google.com/",true);
-      status.setText(incognito?"无痕浏览":"普通浏览");
-    }).setNegativeButton("取消",null).show();
+  private void toggleNoHistory() {
+    new AlertDialog.Builder(this).setTitle("切换历史记录设置？")
+        .setMessage("开启后不把新访问记录写入本地历史。Cookie、缓存和网站登录状态仍按普通浏览器规则工作；这不是匿名网络或独立无痕配置文件。")
+        .setPositiveButton("切换", (d, w) -> {
+          noHistory = !noHistory;
+          status.setText(noHistory ? "临时浏览 · 不保存本地历史" : "普通浏览");
+        }).setNegativeButton("取消", null).show();
   }
+
   private void copyUrl() {
     String url=current().web.getUrl(); if(url==null)return;
     ((ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("URL",url));
