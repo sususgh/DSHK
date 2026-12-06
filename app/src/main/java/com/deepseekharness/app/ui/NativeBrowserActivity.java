@@ -540,6 +540,58 @@ public final class NativeBrowserActivity extends AppCompatActivity {
     }).setNegativeButton("取消",null).show();
   }
 
+  /** 受控 AI 浏览代理读取当前标签页；网页文本必须由调用方作为不可信资料交给模型。 */
+  public interface PageSnapshotCallback {
+    void onSnapshot(String pageTitle, String url, String visibleText);
+    void onError(String reason);
+  }
+
+  /** 提取当前页可见正文，长度上限 20,000 字符；不注入任何 JS bridge。 */
+  public void captureCurrentPageForAi(PageSnapshotCallback callback) {
+    if (callback == null) return;
+    if (isFinishing() || isDestroyed() || tabs.isEmpty()) {
+      callback.onError("浏览器页面不可用");
+      return;
+    }
+    WebView page = current().web;
+    String script = "(function(){var b=document.body;return {title:document.title||'',url:location.href,text:b?(b.innerText||b.textContent||'').slice(0,20000):''};})()";
+    page.evaluateJavascript(script, raw -> {
+      if (isFinishing() || isDestroyed()) {
+        callback.onError("浏览器已关闭");
+        return;
+      }
+      try {
+        org.json.JSONObject value = new org.json.JSONObject(raw);
+        callback.onSnapshot(value.optString("title"), value.optString("url"), value.optString("text"));
+      } catch (Exception error) {
+        callback.onError("网页内容提取失败");
+      }
+    });
+  }
+
+  private void enqueueDownload(String url, String userAgent, String disposition, String mimeType) {
+    try {
+      Uri downloadUri = Uri.parse(url);
+      String scheme = downloadUri.getScheme();
+      if (!"https".equalsIgnoreCase(scheme) && !"http".equalsIgnoreCase(scheme)) {
+        Toast.makeText(this, "仅允许下载 HTTP/HTTPS 文件", Toast.LENGTH_LONG).show();
+        return;
+      }
+      DownloadManager.Request request = new DownloadManager.Request(downloadUri);
+      if (mimeType != null && !mimeType.isEmpty()) request.setMimeType(mimeType);
+      if (userAgent != null) request.addRequestHeader("User-Agent", userAgent);
+      String cookie = CookieManager.getInstance().getCookie(url);
+      if (cookie != null) request.addRequestHeader("Cookie", cookie);
+      request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+      request.setDestinationInExternalPublicDir(android.os.Environment.DIRECTORY_DOWNLOADS,
+          android.webkit.URLUtil.guessFileName(url, disposition, mimeType));
+      ((DownloadManager) getSystemService(DOWNLOAD_SERVICE)).enqueue(request);
+      Toast.makeText(this, "已加入系统下载队列", Toast.LENGTH_SHORT).show();
+    } catch (Exception error) {
+      Toast.makeText(this, "无法开始下载：" + error.getMessage(), Toast.LENGTH_LONG).show();
+    }
+  }
+
   @Override public void onBackPressed() {
     if(current().web.canGoBack()) current().web.goBack(); else super.onBackPressed();
   }
