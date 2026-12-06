@@ -12,6 +12,7 @@ public final class QuickActionsTest {
   public void launchPageOffersFourActionsInOrder() {
     assertEquals(
         List.of(
+            QuickActions.Action.BROWSER,
             QuickActions.Action.DOWNLOADS,
             QuickActions.Action.ABOUT,
             QuickActions.Action.ENVIRONMENT,
@@ -22,7 +23,7 @@ public final class QuickActionsTest {
   @Test
   public void otherRootPagesKeepOnlyGlobalActions() {
     assertEquals(
-        List.of(QuickActions.Action.DOWNLOADS, QuickActions.Action.ABOUT),
+        List.of(QuickActions.Action.BROWSER, QuickActions.Action.DOWNLOADS, QuickActions.Action.ABOUT),
         QuickActions.items(false));
   }
 }
