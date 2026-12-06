@@ -26,7 +26,7 @@ public final class DiagnosticLog {
             new java.text.SimpleDateFormat("MM-dd HH:mm:ss", java.util.Locale.ROOT)
                     .format(new java.util.Date())
                 + " ["
-                + stage.replace('\n', ' ')
+                + com.deepseekharness.app.util.DiagnosticOperationSummary.safeStage(stage)
                 + "] "
                 + safe.replace('\n', ' ')
                 + "\n";
