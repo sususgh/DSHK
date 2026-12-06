@@ -68,6 +68,7 @@ public final class NativeBrowserActivity extends AppCompatActivity {
   private TextView status;
   private int activeTab;
   private boolean noHistory;
+  private static boolean dataDirectoryConfigured;
   private ValueCallback<Uri[]> pendingFileCallback;
   private final ActivityResultLauncher<Intent> filePicker = registerForActivityResult(
       new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -91,7 +92,10 @@ public final class NativeBrowserActivity extends AppCompatActivity {
   }
 
   @Override protected void onCreate(@Nullable Bundle state) {
-    WebView.setDataDirectorySuffix("dshk_native_browser");
+    if (!dataDirectoryConfigured) {
+      WebView.setDataDirectorySuffix("dshk_native_browser");
+      dataDirectoryConfigured = true;
+    }
     super.onCreate(state);
     WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
     buildUi();
