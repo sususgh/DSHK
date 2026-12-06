@@ -54,7 +54,7 @@
 ## 实施顺序与验收
 
 ### 阶段 1：独立原生浏览器（代码已提交，待验证）
-- 新建独立 `NativeBrowserActivity`，使用系统 WebView；不复用 DSH Web 预览器鉴权状态。
+- 新建独立 `NativeBrowserActivity`，运行在 `:native_browser` 独立进程，并设置独立 WebView data directory；浏览器 Cookie/缓存与 DSH Web 预览器隔离，清理浏览器数据不会清除 DSH 登录会话。
 - 主界面「+」菜单增加「上网浏览」入口。
 - 支持地址栏 URL/搜索、Google/Bing/自定义 HTTPS 搜索模板、返回/前进/停止/刷新/主页。
 - 支持最多 12 个标签页、标签切换和关闭、书签、最近 200 条本地历史、分享/复制链接、外部浏览器打开。
