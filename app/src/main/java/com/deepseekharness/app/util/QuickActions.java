@@ -12,6 +12,7 @@ import java.util.List;
 public final class QuickActions {
 
   public enum Action {
+    BROWSER,
     DOWNLOADS,
     ABOUT,
     ENVIRONMENT,
@@ -22,7 +23,8 @@ public final class QuickActions {
 
   /** 启动页提供四项；其它根页只保留全局的下载记录与关于。 */
   public static List<Action> items(boolean launchPage) {
-    List<Action> actions = new ArrayList<>(4);
+    List<Action> actions = new ArrayList<>(5);
+    actions.add(Action.BROWSER);
     actions.add(Action.DOWNLOADS);
     actions.add(Action.ABOUT);
     if (launchPage) {
