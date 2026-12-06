@@ -91,6 +91,7 @@ public final class NativeBrowserActivity extends AppCompatActivity {
   }
 
   @Override protected void onCreate(@Nullable Bundle state) {
+    WebView.setDataDirectorySuffix("dshk_native_browser");
     super.onCreate(state);
     WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
     buildUi();
@@ -334,7 +335,7 @@ public final class NativeBrowserActivity extends AppCompatActivity {
     if (value.isEmpty()) return "https://www.google.com/";
     Uri parsed = Uri.parse(value);
     if (("http".equalsIgnoreCase(parsed.getScheme()) || "https".equalsIgnoreCase(parsed.getScheme()))
-        && parsed.getHost() != null) return value;
+        && parsed.getHost() != null && parsed.getUserInfo() == null) return value;
     if (!value.contains(" ") && value.matches("(?i)^[a-z0-9.-]+(:[0-9]{1,5})?(/.*)?$") && value.contains("."))
       return "https://" + value;
     try {
