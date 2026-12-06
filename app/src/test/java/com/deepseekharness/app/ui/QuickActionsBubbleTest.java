@@ -57,6 +57,8 @@ public final class QuickActionsBubbleTest {
     List<QuickActions.Action> actions = new ArrayList<>();
     QuickActionsBubble.bind(root, true, actions::add, () -> {});
 
+    assertEquals("上网浏览", label(root, R.id.quick_action_browser_label));
+    assertEquals("上网浏览", label(root, R.id.quick_action_browser_label));
     assertEquals("下载记录", label(root, R.id.quick_action_downloads_label));
     assertEquals("关于 DSHA", label(root, R.id.quick_action_about_label));
     assertEquals("运行环境 · 检查与维护", label(root, R.id.quick_action_environment_label));
@@ -64,6 +66,7 @@ public final class QuickActionsBubbleTest {
     assertEquals("查看本机与局域网地址", label(root, R.id.quick_action_address_sub));
     assertEquals(View.VISIBLE, root.findViewById(R.id.quick_action_environment).getVisibility());
     assertEquals(View.VISIBLE, root.findViewById(R.id.quick_action_address).getVisibility());
+    assertEquals(View.VISIBLE, root.findViewById(R.id.quick_action_divider_browser).getVisibility());
     assertEquals(
         View.VISIBLE, root.findViewById(R.id.quick_action_divider_downloads).getVisibility());
     assertEquals(View.VISIBLE, root.findViewById(R.id.quick_action_divider_about).getVisibility());
