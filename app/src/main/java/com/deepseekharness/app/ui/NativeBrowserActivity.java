@@ -260,7 +260,11 @@ public final class NativeBrowserActivity extends AppCompatActivity {
           renderTabs();
         }
       }
-      @Override public void onSafeBrowsingHit(WebView view, WebResourceRequest request, int threatType, SafeBrowsingResponse response) {\n        response.backToSafety(true);\n        Toast.makeText(NativeBrowserActivity.this, "安全浏览已拦截风险网页", Toast.LENGTH_LONG).show();\n      }\n      @Override public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) {
+      @Override public void onSafeBrowsingHit(WebView view, WebResourceRequest request, int threatType, SafeBrowsingResponse response) {
+        response.backToSafety(true);
+        Toast.makeText(NativeBrowserActivity.this, "安全浏览已拦截风险网页", Toast.LENGTH_LONG).show();
+      }
+      @Override public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) {
         handler.cancel(); // 证书错误绝不提供忽略继续入口
         Toast.makeText(NativeBrowserActivity.this, "HTTPS 证书验证失败，已阻止访问", Toast.LENGTH_LONG).show();
       }
