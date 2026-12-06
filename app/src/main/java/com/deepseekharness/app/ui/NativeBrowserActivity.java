@@ -1,7 +1,7 @@
 package com.deepseekharness.app.ui;
 
 import android.annotation.SuppressLint;
-import android.app.AlertDialog;
+import android.app.AlertDialog;\nimport android.app.DownloadManager;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -21,7 +21,7 @@ import android.webkit.CookieManager;
 import android.webkit.SafeBrowsingResponse;
 import android.webkit.SslErrorHandler;
 import android.net.http.SslError;
-import android.webkit.WebChromeClient;
+import android.webkit.WebChromeClient;\nimport android.webkit.ValueCallback;\nimport android.webkit.WebChromeClient.FileChooserParams;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -36,7 +36,7 @@ import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowCompat;\nimport androidx.activity.result.ActivityResultLauncher;\nimport androidx.activity.result.contract.ActivityResultContracts;
 
 import com.deepseekharness.app.R;
 
@@ -62,7 +62,7 @@ public final class NativeBrowserActivity extends AppCompatActivity {
   private TextView title;
   private TextView status;
   private int activeTab;
-  private boolean incognito;
+  private boolean noHistory;\n  private ValueCallback<Uri[]> pendingFileCallback;\n  private final ActivityResultLauncher<Intent> filePicker = registerForActivityResult(\n      new ActivityResultContracts.StartActivityForResult(), result -> {\n        ValueCallback<Uri[]> callback = pendingFileCallback;\n        pendingFileCallback = null;\n        if (callback == null) return;\n        Uri[] values = result.getResultCode() == RESULT_OK && result.getData() != null\n            ? FileChooserParams.parseResult(result.getResultCode(), result.getData()) : null;\n        callback.onReceiveValue(values);\n      });
 
   private static final class Tab {
     WebView web;
@@ -80,7 +80,7 @@ public final class NativeBrowserActivity extends AppCompatActivity {
     WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
     buildUi();
     if (state != null) {
-      incognito = state.getBoolean("incognito", false);
+      noHistory = state.getBoolean("no_history", false);
       ArrayList<String> urls = state.getStringArrayList("tab_urls");
       activeTab = Math.max(0, state.getInt("active_tab", 0));
       if (urls != null && !urls.isEmpty()) {
@@ -209,7 +209,7 @@ public final class NativeBrowserActivity extends AppCompatActivity {
     s.setDisplayZoomControls(false);
     s.setSupportZoom(true);
     CookieManager cookies = CookieManager.getInstance();
-    cookies.setAcceptCookie(!incognito);
+    cookies.setAcceptCookie(true);
     cookies.setAcceptThirdPartyCookies(web, false);
 
     web.setWebViewClient(new WebViewClient() {
@@ -235,12 +235,12 @@ public final class NativeBrowserActivity extends AppCompatActivity {
           tab.lastUrl = url;
           String t = view.getTitle();
           if (t != null && !t.trim().isEmpty()) tab.pageTitle = t;
-          if (!incognito) saveHistory(tab.pageTitle, url);
+          if (!noHistory) saveHistory(tab.pageTitle, url);
         }
         if (view == current().web) {
           address.setText(url);
           progress.setVisibility(View.GONE);
-          status.setText(incognito ? "无痕浏览 · 历史记录不保存" : "网页已加载");
+          status.setText(noHistory ? "临时浏览 · 不保存本地历史" : "网页已加载");
           renderTabs();
         }
       }
@@ -255,7 +255,7 @@ public final class NativeBrowserActivity extends AppCompatActivity {
         }
       }
     });
-    web.setWebChromeClient(new WebChromeClient() {
+    web.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {\n      new AlertDialog.Builder(NativeBrowserActivity.this).setTitle("下载文件？")\n          .setMessage((contentDisposition == null ? url : contentDisposition) + "\\n大小：" + (contentLength < 0 ? "未知" : android.text.format.Formatter.formatShortFileSize(NativeBrowserActivity.this, contentLength)))\n          .setPositiveButton("下载", (dialog, which) -> enqueueDownload(url, userAgent, contentDisposition, mimeType))\n          .setNegativeButton("取消", null).show();\n    });\n    web.setWebChromeClient(new WebChromeClient() {\n      @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {\n        if (pendingFileCallback != null) pendingFileCallback.onReceiveValue(null);\n        pendingFileCallback = callback;\n        Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)\n            .setType(params.getAcceptTypes() != null && params.getAcceptTypes().length == 1\n                && !params.getAcceptTypes()[0].isEmpty() ? params.getAcceptTypes()[0] : "*/*");\n        if (params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) pick.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);\n        try { filePicker.launch(pick); } catch (Exception error) { pendingFileCallback = null; callback.onReceiveValue(null); return false; }\n        return true;\n      }
       @Override public void onProgressChanged(WebView view, int value) {
         if (view == current().web) {
           progress.setProgress(value);
@@ -292,7 +292,7 @@ public final class NativeBrowserActivity extends AppCompatActivity {
     if (!value.contains(" ") && value.matches("(?i)^[a-z0-9.-]+(:[0-9]{1,5})?(/.*)?$") && value.contains("."))
       return "https://" + value;
     try {
-      return "https://www.google.com/search?q=" + URLEncoder.encode(value, StandardCharsets.UTF_8.name());
+      String engine = getSharedPreferences(PREFS, MODE_PRIVATE).getString("engine", "google");\n      String base = "bing".equals(engine) ? "https://www.bing.com/search?q=" : "https://www.google.com/search?q=";\n      return base + URLEncoder.encode(value, StandardCharsets.UTF_8.name());
     } catch (Exception e) {
       return "https://www.google.com/";
     }
@@ -388,14 +388,14 @@ public final class NativeBrowserActivity extends AppCompatActivity {
   }
 
   private void showMenu() {
-    String[] items = {"添加书签","书签","浏览历史","搜索引擎：Google / Bing","无痕模式："+(incognito?"开启":"关闭"),"复制当前网址","分享当前网页","在外部浏览器打开","清除浏览数据"};
+    String[] items = {"添加书签","书签","浏览历史","搜索引擎：Google / Bing","不保存历史："+(noHistory?"开启":"关闭"),"复制当前网址","分享当前网页","在外部浏览器打开","清除浏览数据"};
     new AlertDialog.Builder(this).setItems(items,(d,which)->{
       switch(which) {
         case 0: bookmarkCurrent(); break;
         case 1: showBookmarks(); break;
         case 2: showHistory(); break;
         case 3: chooseSearchEngine(); break;
-        case 4: toggleIncognito(); break;
+        case 4: toggleNoHistory(); break;
         case 5: copyUrl(); break;
         case 6: shareUrl(); break;
         case 7: externalBrowser(); break;
@@ -471,7 +471,7 @@ public final class NativeBrowserActivity extends AppCompatActivity {
   @Override protected void onSaveInstanceState(Bundle out) {
     super.onSaveInstanceState(out);
     ArrayList<String> urls=new ArrayList<>(); for(Tab t:tabs) urls.add(t.web.getUrl()==null?t.lastUrl:t.web.getUrl());
-    out.putStringArrayList("tab_urls",urls); out.putInt("active_tab",activeTab); out.putBoolean("incognito",incognito);
+    out.putStringArrayList("tab_urls",urls); out.putInt("active_tab",activeTab); out.putBoolean("no_history",noHistory);
   }
   @Override protected void onDestroy() {
     for(Tab t:tabs){try{t.web.stopLoading();t.web.loadUrl("about:blank");t.web.destroy();}catch(Exception ignored){}}
