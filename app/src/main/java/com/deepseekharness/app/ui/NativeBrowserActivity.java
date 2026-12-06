@@ -325,6 +325,11 @@ public final class NativeBrowserActivity extends AppCompatActivity {
       return "https://" + value;
     try {
       String engine = getSharedPreferences(PREFS, MODE_PRIVATE).getString("engine", "google");
+      if ("custom".equals(engine)) {
+        String template = getSharedPreferences(PREFS, MODE_PRIVATE).getString("custom_search", "");
+        if (template.startsWith("https://") && template.contains("%s"))
+          return template.replace("%s", URLEncoder.encode(value, StandardCharsets.UTF_8.name()));
+      }
       String base = "bing".equals(engine) ? "https://www.bing.com/search?q=" : "https://www.google.com/search?q=";
       return base + URLEncoder.encode(value, StandardCharsets.UTF_8.name());
     } catch (Exception e) {
