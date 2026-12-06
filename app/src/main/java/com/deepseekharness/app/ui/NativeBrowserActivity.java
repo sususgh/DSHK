@@ -81,7 +81,7 @@ public final class NativeBrowserActivity extends AppCompatActivity {
 
   private static final class Tab {
     WebView web;
-    String lastUrl = "https://www.google.com/";
+    String lastUrl = "about:blank";
     String pageTitle = "新标签页";
     boolean loading;
   }
@@ -103,7 +103,7 @@ public final class NativeBrowserActivity extends AppCompatActivity {
         activeTab = Math.min(activeTab, tabs.size() - 1);
       }
     }
-    if (tabs.isEmpty()) addTab("https://www.google.com/", false);
+    if (tabs.isEmpty()) addTab(homeUrl(), false);
     showTab(activeTab);
   }
 
@@ -165,7 +165,7 @@ public final class NativeBrowserActivity extends AppCompatActivity {
     LinearLayout actions = new LinearLayout(this);
     actions.setGravity(Gravity.CENTER_VERTICAL);
     header.addView(actions);
-    actions.addView(button("＋", () -> addTab("https://www.google.com/", true)));
+    actions.addView(button("＋", () -> addTab(homeUrl(), true)));
     actions.addView(button("⋮", this::showMenu));
 
     tabStrip = new LinearLayout(this);
@@ -191,7 +191,7 @@ public final class NativeBrowserActivity extends AppCompatActivity {
     toolbar.addView(button("›", this::goForward));
     toolbar.addView(button("×", () -> current().web.stopLoading()));
     toolbar.addView(button("↻", () -> current().web.reload()));
-    toolbar.addView(button("⌂", () -> navigate("https://www.google.com/")));
+    toolbar.addView(button("⌂", () -> navigate(homeUrl())));
     toolbar.addView(button("书签", this::bookmarkCurrent));
     toolbar.addView(button("标签", this::showTabs));
 
@@ -241,7 +241,7 @@ public final class NativeBrowserActivity extends AppCompatActivity {
         if (view == current().web) {
           address.setText(url);
           progress.setVisibility(View.VISIBLE);
-          status.setText("正在加载网页…");
+          status.setText(url != null && url.startsWith("http://") ? "HTTP 明文连接 · 不安全" : "正在加载网页…");
         }
       }
       @Override public void onPageFinished(WebView view, String url) {
@@ -260,7 +260,7 @@ public final class NativeBrowserActivity extends AppCompatActivity {
           renderTabs();
         }
       }
-      @Override public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) {
+      @Override public void onSafeBrowsingHit(WebView view, WebResourceRequest request, int threatType, SafeBrowsingResponse response) {\n        response.backToSafety(true);\n        Toast.makeText(NativeBrowserActivity.this, "安全浏览已拦截风险网页", Toast.LENGTH_LONG).show();\n      }\n      @Override public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) {
         handler.cancel(); // 证书错误绝不提供忽略继续入口
         Toast.makeText(NativeBrowserActivity.this, "HTTPS 证书验证失败，已阻止访问", Toast.LENGTH_LONG).show();
       }
@@ -313,6 +313,16 @@ public final class NativeBrowserActivity extends AppCompatActivity {
       catch (Exception ignored) { Toast.makeText(this, "没有可用的外部应用", Toast.LENGTH_SHORT).show(); }
     }
     return true; // 禁止 file/content/javascript/intent/data 等 scheme
+  }
+
+  private String homeUrl() {
+    String engine = getSharedPreferences(PREFS, MODE_PRIVATE).getString("engine", "google");
+    if ("bing".equals(engine)) return "https://www.bing.com/";
+    if ("custom".equals(engine)) {
+      String template = getSharedPreferences(PREFS, MODE_PRIVATE).getString("custom_search", "");
+      if (template.startsWith("https://") && template.contains("%s")) return template.replace("%s", "");
+    }
+    return "https://www.google.com/";
   }
 
   private String resolve(String input) {
